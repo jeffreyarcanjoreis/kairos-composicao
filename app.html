@@ -1,0 +1,770 @@
+<title>Kairos Composição Corporal</title>
+<meta name="theme-color" content="#14130f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..400&display=swap">
+<style>
+/* Calculadora Kairos de composição corporal: Alunos → Avaliação → Relatório.
+   Identidade Kairos (fundo void, texto bone, argila/dourado/sálvia). Gordura = argila, músculo = dourado, resto magro = sálvia. */
+:root{
+  color-scheme: dark;
+  --bg:#14130f; --surface:#1c1a14; --surface-2:#26231b; --line:rgba(240,235,224,.14);
+  --fg:#f0ebe0; --muted:#a39c8c; --gold:#c89b4a; --gold-light:#dfb86e; --sage:#6b7355; --sage-light:#a8b28a;
+  --accent:#c2613f; --on-accent:#ffffff; --alerta:#e08a5f;
+  --font-serif:'Fraunces',Georgia,serif;
+  --font-display:'Archivo','Arial Narrow',Arial,sans-serif;
+  --font-body:'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r:14px;
+}
+html{min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rotulo{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.app{max-width:720px;margin:0 auto;padding-block:20px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.btn-prim{background:var(--accent);color:var(--on-accent);font-weight:600;letter-spacing:.03em;border-radius:999px;padding:12px 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-prim:hover{background:#d06f4b}
+.btn-sec{border:1px solid rgba(240,235,224,.35);font-weight:600;border-radius:999px;padding:11px 18px}
+.btn-txt{color:var(--muted);font-weight:600;padding:12px 10px;border-radius:10px}
+.btn-txt:hover,.btn-sec:hover{background:var(--line)}
+.armado{background:#8e3b22!important;color:#fff!important;border-color:transparent!important}
+.linha-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.barra-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.marca{font-family:var(--font-serif);font-size:20px;letter-spacing:-.01em}.marca span{color:var(--accent)}
+.cabeca{margin:4px 0 20px}
+.cabeca .rotulo{color:var(--gold);letter-spacing:.13em}
+h1{font-family:var(--font-serif);font-weight:400;font-size:40px;line-height:1.05;margin:4px 0 0;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{font-family:var(--font-serif);font-weight:400;font-size:24px;margin:0;letter-spacing:-.01em}
+h3{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:0}
+.sub{color:var(--muted);margin:6px 0 0}
+
+.cards{display:grid;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px}
+button.card{text-align:left;width:100%}
+button.card:hover{border-color:rgba(240,235,224,.3)}
+.card-topo{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.card-topo strong{font-family:var(--font-serif);font-weight:400;font-size:21px;min-width:0;overflow-wrap:anywhere}
+.num{font-family:var(--font-display);font-stretch:62%;font-weight:700;font-variant-numeric:tabular-nums}
+.card-topo .num{font-size:28px;color:var(--gold-light);white-space:nowrap}
+.card small{color:var(--muted);font-size:14px}
+.vazio{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+
+/* ---------- formulário ---------- */
+.bloco{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:14px;margin-bottom:14px}
+.bloco-topo{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.campo{display:grid;gap:5px;min-width:0}
+.campo>span{font-size:14px;font-weight:600}
+.campo small{color:var(--muted);font-size:12.5px;line-height:1.3}
+.entrada{display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:46px}
+.entrada:focus-within{border-color:var(--gold)}
+.entrada input,.entrada select{flex:1;min-width:0;background:transparent;border:0;padding:10px 12px;font-size:17px;outline:none}
+.entrada select{appearance:none;cursor:pointer}
+.entrada select option{background:var(--surface)}
+.entrada em{font-style:normal;color:var(--muted);font-size:14px;padding-right:12px}
+.entrada.erro{border-color:var(--alerta)}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;padding:9px 10px;border-radius:999px;font-weight:600;color:var(--muted);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--surface-2);color:var(--fg);box-shadow:inset 0 0 0 1px rgba(240,235,224,.25)}
+
+.protos{display:grid;gap:8px}
+.proto{display:grid;grid-template-columns:22px 1fr;gap:4px 10px;align-items:start;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.proto[aria-checked=true]{border-color:var(--gold);background:rgba(200,155,74,.08)}
+.proto .bola{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);margin-top:2px}
+.proto[aria-checked=true] .bola{border-color:var(--gold);background:radial-gradient(var(--gold) 0 4px,transparent 5px)}
+.proto b{font-weight:600}
+.proto p{grid-column:2;margin:0;color:var(--muted);font-size:14px}
+.proto .med{grid-column:2;font-size:12.5px;color:var(--muted)}
+.selo{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.selo.recomendado{background:var(--gold);color:var(--bg)}
+.selo.fora{border:1px solid var(--muted);color:var(--muted)}
+.proto.fora{opacity:.6}
+.proto-caixa{position:relative}
+.proto-caixa .proto{width:100%;padding-bottom:42px}
+.saber{position:absolute;right:8px;bottom:6px;color:var(--gold-light);font-size:14px;font-weight:600;padding:8px 10px;border-radius:8px;text-decoration:underline;text-underline-offset:3px}
+.saber:hover{background:var(--line)}
+dialog.folha{border:0;padding:0;margin:auto 0 0;width:100%;max-width:100%;max-height:88vh;background:var(--surface);color:var(--fg);border-radius:18px 18px 0 0;border-top:1px solid var(--line)}
+@media (min-width:760px){dialog.folha{margin:auto;max-width:640px;border-radius:18px;border:1px solid var(--line)}}
+dialog.folha::backdrop{background:rgba(10,9,7,.7)}
+.folha-in{padding:0 18px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+.folha-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:0;background:var(--surface);padding:18px 0 8px}
+.folha h2{font-size:26px}
+.folha h3{margin-top:4px}
+.folha p,.folha li{color:var(--muted);font-size:15px;margin:0}
+.folha p b,.folha li b{color:var(--fg)}
+.folha ul,.folha ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.fechar{width:40px;height:40px;border-radius:10px;font-size:26px;line-height:1;color:var(--muted);flex:none}
+.fechar:hover{background:var(--line);color:var(--fg)}
+.etq{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(200,155,74,.45);border-radius:999px;padding:0 6px;margin-left:6px;vertical-align:1px}
+details>summary{cursor:pointer;color:var(--muted);font-weight:600;padding:4px 0}
+details[open]>summary{margin-bottom:12px}
+.rodape-form{position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);display:grid;gap:6px}
+.rodape-form .btn-prim{font-size:18px;padding:15px}
+.aviso-form{color:var(--alerta);font-size:14px;text-align:center;min-height:1.2em}
+
+/* ---------- relatório ---------- */
+.destaque{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:end}
+.destaque .grande{font-size:clamp(64px,22vw,112px);line-height:.85;color:var(--fg)}
+.destaque .grande small{font-size:.4em;color:var(--muted);margin-left:2px}
+.classe{font-family:var(--font-serif);font-size:22px}
+.classe.saudavel{color:var(--sage-light)}.classe.baixo{color:var(--gold-light)}.classe.alto,.classe.muito-alto{color:var(--alerta)}
+.escala{position:relative;margin:18px 0 26px}
+.escala .faixas{display:flex;height:10px;border-radius:999px;overflow:hidden}
+.escala .faixas i{display:block;height:100%}
+.escala .marcador{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:var(--fg);transform:translateX(-50%);box-shadow:0 0 0 2px var(--bg)}
+.escala .rot{position:absolute;top:16px;font-size:11.5px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+.barra-comp{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:6px 0 10px}
+.barra-comp i{display:block;height:100%}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
+.legenda span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:2px}
+.kpi .num{font-size:34px;line-height:1}
+.kpi .num small{font-size:.5em;color:var(--muted)}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi::before{content:'';width:24px;height:3px;border-radius:2px;background:var(--c,var(--line));margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabela{overflow-x:auto}
+.risco{color:var(--alerta)}.ok{color:var(--sage-light)}
+.delta{font-size:12.5px;color:var(--muted);display:block}
+.avisos{margin:0;padding-left:18px;color:var(--alerta);font-size:14.5px;display:grid;gap:4px}
+.nota{color:var(--muted);font-size:13px;margin:0}
+.dados-av{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--muted);font-size:14.5px}
+.dados-av b{color:var(--fg);font-weight:600}
+.medidas-lista{columns:2 180px;font-size:14.5px;margin:0;padding:0;list-style:none}
+.medidas-lista li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dotted var(--line);break-inside:avoid}
+.medidas-lista em{font-style:normal;font-variant-numeric:tabular-nums}
+
+.status{font-size:14px;color:var(--gold-light);min-height:1.2em}
+.texto p,.texto li{color:var(--muted);font-size:15px}
+.texto h2{margin-top:22px}
+.rodape{margin-top:32px;display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap}
+.rodape button{color:var(--muted);font-size:14px;font-weight:600;padding:10px 6px;text-decoration:underline;text-underline-offset:3px}
+.so-impressao{display:none}
+
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#f2efe8;--line:#d8d2c4;--fg:#1a1814;--muted:#5d574b;--gold:#9a7432;--gold-light:#9a7432;--sage-light:#4f5a35;--alerta:#a4482a;color-scheme:light}
+  body{font-size:12pt}
+  .app{padding:0;max-width:none}
+  .nao-imprime,.barra-topo{display:none!important}
+  .so-impressao{display:block}
+  .bloco{break-inside:avoid;border-color:#d8d2c4}
+  .escala .marcador{box-shadow:none}
+  @page{margin:14mm}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<main>
+  <section id="v-inicio" class="app"></section>
+  <section id="v-aluno" class="app" hidden></section>
+  <section id="v-form" class="app" hidden></section>
+  <section id="v-relatorio" class="app" hidden></section>
+  <section id="v-sobre" class="app" hidden></section>
+  <dialog class="folha" id="folha" aria-labelledby="folha-titulo"><div class="folha-in" id="folha-in"></div></dialog>
+  <input type="file" id="arquivo-backup" accept="application/json,.json" hidden>
+</main>
+
+<script src="motor.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const CHAVE = 'kairos-composicao-v1';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, c = 1) => n == null || !isFinite(n) ? '—' : n.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+const sinal = (n, c = 1) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n), c);
+const dataBR = iso => iso ? esc(String(iso).split('-').reverse().join('/')) : '';
+const hoje = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const num = v => { if (v == null || v === '') return null; const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+const idadeEm = (nasc, data) => {
+  if (!nasc) return null;
+  const [a, m, d] = nasc.split('-').map(Number), [A, M, D] = data.split('-').map(Number);
+  return A - a - ((M < m || (M === m && D < d)) ? 1 : 0);
+};
+
+/* ---------- dados (só no aparelho) ---------- */
+let D = { alunos: [] };
+function carregar(){ try { const t = localStorage.getItem(CHAVE); if (t) D = JSON.parse(t); } catch (e) {} if (!Array.isArray(D.alunos)) D = { alunos: [] }; }
+function salvar(){ try { localStorage.setItem(CHAVE, JSON.stringify(D)); return true; } catch (e) { return false; } }
+const aluno = id => D.alunos.find(a => a.id === id);
+const avaliacoesDe = a => [...(a.avaliacoes || [])].sort((x, y) => x.data.localeCompare(y.data));
+
+function pessoaDe(a, av){
+  return { sexo: a.sexo, etnia: a.etnia, idade: idadeEm(a.nascimento, av.data), peso: av.peso, altura: av.altura,
+    atividade: av.atividade, dobras: av.dobras || {}, circ: av.circ || {} };
+}
+const calcular = (a, av) => Motor.relatorio(pessoaDe(a, av), av.protocolo, { formula: av.formula, alvo: av.alvo });
+
+/* ---------- navegação ---------- */
+let tela = 'inicio', ctx = {};
+function mostrar(nome, dados){
+  if (dados) ctx = dados;
+  tela = nome;
+  for (const v of ['inicio', 'aluno', 'form', 'relatorio', 'sobre']) $('#v-' + v).hidden = v !== nome;
+  ({ inicio: renderInicio, aluno: renderAluno, form: renderForm, relatorio: renderRelatorio, sobre: renderSobre })[nome]();
+  window.scrollTo(0, 0);
+}
+const topo = (voltar) => `<div class="barra-topo nao-imprime">
+  ${voltar ? `<button class="btn-txt" data-acao="${voltar}">‹ Voltar</button>` : '<span class="marca">kairos<span>.</span></span>'}
+  ${voltar ? '<span class="marca">kairos<span>.</span></span>' : '<button class="btn-txt" data-acao="sobre">Backup e privacidade</button>'}
+</div>`;
+
+function confirmado(btn, texto){
+  if (btn.classList.contains('armado')) return true;
+  const antes = btn.innerHTML;
+  btn.classList.add('armado'); btn.textContent = texto;
+  setTimeout(() => { btn.classList.remove('armado'); btn.innerHTML = antes; }, 3000);
+  return false;
+}
+
+/* ---------- início: lista de alunos ---------- */
+function renderInicio(){
+  const lista = [...D.alunos].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  $('#v-inicio').innerHTML = `${topo()}
+    <header class="cabeca"><span class="rotulo">Composição corporal</span><h1>Alunos</h1></header>
+    <div class="linha-btns" style="margin-bottom:18px"><button class="btn-prim" data-acao="nova">+ Nova avaliação</button></div>
+    <div class="cards">${lista.length ? lista.map(a => {
+      const avs = avaliacoesDe(a), ult = avs[avs.length - 1];
+      const r = ult ? calcular(a, ult) : null;
+      return `<button class="card" data-aluno="${a.id}">
+        <div class="card-topo"><strong>${esc(a.nome)}</strong>${r && !r.erro ? `<span class="num">${fmt(r.gordura)}%</span>` : ''}</div>
+        <small>${a.sexo === 'F' ? 'Mulher' : 'Homem'} · ${idadeEm(a.nascimento, hoje()) ?? '?'} anos · ${avs.length ? `${avs.length} avaliação${avs.length > 1 ? 'ões' : ''}, última em ${dataBR(ult.data)}` : 'sem avaliação'}</small>
+      </button>`;
+    }).join('') : '<div class="vazio">Nenhum aluno ainda. Toque em <b>Nova avaliação</b> para começar.</div>'}</div>
+    <p class="nota" style="margin-top:22px">Os dados ficam salvos só neste aparelho. Faça um backup de vez em quando em <b>Backup e privacidade</b>.</p>`;
+}
+$('#v-inicio').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.aluno) return mostrar('aluno', { alunoId: b.dataset.aluno });
+  if (b.dataset.acao === 'nova') return abrirForm({});
+  if (b.dataset.acao === 'sobre') return mostrar('sobre');
+});
+
+/* ---------- aluno: histórico ---------- */
+function renderAluno(){
+  const a = aluno(ctx.alunoId); if (!a) return mostrar('inicio');
+  const avs = avaliacoesDe(a).reverse();
+  $('#v-aluno').innerHTML = `${topo('inicio')}
+    <header class="cabeca"><span class="rotulo">${a.sexo === 'F' ? 'Mulher' : 'Homem'} · ${idadeEm(a.nascimento, hoje()) ?? '?'} anos</span><h1>${esc(a.nome)}</h1></header>
+    <div class="linha-btns" style="margin-bottom:18px">
+      <button class="btn-prim" data-acao="nova">+ Nova avaliação</button>
+      <button class="btn-sec" data-acao="editar-aluno">Editar dados</button>
+    </div>
+    ${avs.length >= 2 ? evolucaoHTML(a) : ''}
+    <div class="cards">${avs.length ? avs.map(av => {
+      const r = calcular(a, av);
+      return `<button class="card" data-av="${av.id}">
+        <div class="card-topo"><strong>${dataBR(av.data)}</strong><span class="num">${r.erro ? '—' : fmt(r.gordura) + '%'}</span></div>
+        <small>${esc(Motor.porId(av.protocolo)?.nome || av.protocolo)} · ${fmt(av.peso)} kg${r.musculo != null ? ` · músculo ${fmt(r.musculo)} kg` : ''}</small>
+      </button>`;
+    }).join('') : '<div class="vazio">Sem avaliações.</div>'}</div>
+    <div class="linha-btns" style="margin-top:28px"><button class="btn-txt" data-acao="excluir-aluno">Excluir aluno e avaliações</button></div>`;
+}
+$('#v-aluno').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const a = aluno(ctx.alunoId);
+  if (b.dataset.av) return mostrar('relatorio', { alunoId: a.id, avId: b.dataset.av, voltar: 'aluno' });
+  const acao = b.dataset.acao;
+  if (acao === 'inicio') return mostrar('inicio');
+  if (acao === 'nova') return abrirForm({ alunoId: a.id });
+  if (acao === 'editar-aluno') return abrirForm({ alunoId: a.id, soAluno: true });
+  if (acao === 'excluir-aluno' && confirmado(b, 'Toque de novo para excluir tudo')) {
+    D.alunos = D.alunos.filter(x => x.id !== a.id); salvar(); mostrar('inicio');
+  }
+});
+
+/* ---------- formulário de avaliação ---------- */
+const DICAS = {
+  tr: 'Vertical, atrás do braço, no meio entre ombro e cotovelo.',
+  bi: 'Vertical, frente do braço, na mesma altura do tríceps.',
+  se: 'Oblíqua, 2 cm abaixo da ponta da escápula.',
+  si: 'Oblíqua, logo acima da crista ilíaca.',
+  ab: 'Vertical, 2 cm ao lado do umbigo.',
+  pt: 'Diagonal, entre axila e mamilo (1/2 em homens, 1/3 em mulheres).',
+  ax: 'Na linha do meio da axila, na altura do fim do esterno.',
+  cx: 'Vertical, frente da coxa, no meio entre virilha e patela.',
+  pm: 'Vertical, lado de dentro da perna, na parte mais grossa.',
+  pescoco: 'Logo abaixo do pomo de adão.',
+  ombros: 'Na maior largura dos ombros, braços soltos.',
+  torax: 'Na altura dos mamilos, no fim de uma expiração normal.',
+  cintura: 'Na parte mais estreita do tronco, entre costelas e crista ilíaca.',
+  abdomen: 'Na altura do umbigo.',
+  quadril: 'Na parte mais saliente dos glúteos.',
+  braco: 'Braço solto, no meio entre ombro e cotovelo.',
+  bracoContraido: 'Cotovelo a 90° com o bíceps contraído, na parte mais volumosa.',
+  antebraco: 'Na parte mais grossa, com o braço solto.',
+  coxaProximal: 'Logo abaixo da prega do glúteo.',
+  coxa: 'No meio da coxa, mesmo ponto da dobra.',
+  panturrilha: 'Na parte mais grossa da panturrilha.',
+};
+let F = null;   // rascunho do formulário
+
+function abrirForm({ alunoId, avId, soAluno }){
+  const a = alunoId ? aluno(alunoId) : null;
+  const av = a && avId ? a.avaliacoes.find(x => x.id === avId) : null;
+  const ult = a ? avaliacoesDe(a).pop() : null;
+  F = {
+    alunoId: a?.id || null, avId: av?.id || null, soAluno: !!soAluno,
+    nome: a?.nome || '', sexo: a?.sexo || 'F', nascimento: a?.nascimento || '', etnia: a?.etnia || 'branca',
+    data: av?.data || hoje(),
+    peso: av?.peso ?? null, altura: av?.altura ?? ult?.altura ?? null,
+    atividade: av?.atividade || ult?.atividade || 'sedentario',
+    protocolo: av?.protocolo || null, formula: av?.formula || 'siri', alvo: av?.alvo ?? null,
+    dobras: { ...(av?.dobras || {}) }, circ: { ...(av?.circ || {}) },
+  };
+  if (!F.protocolo && ult) F.protocolo = ult.protocolo;   // repete o protocolo da última avaliação para comparar
+  mostrar('form');
+}
+
+function pessoaDoForm(){
+  return { sexo: F.sexo, etnia: F.etnia, idade: idadeEm(F.nascimento, F.data), peso: F.peso, altura: F.altura,
+    atividade: F.atividade, dobras: F.dobras, circ: F.circ };
+}
+
+function campo(grupo, chave, rotulo, unidade, dica){
+  const v = grupo === 'dobras' ? F.dobras[chave] : grupo === 'circ' ? F.circ[chave] : F[chave];
+  return `<label class="campo"><span>${rotulo}</span>
+    <div class="entrada"><input inputmode="decimal" autocomplete="off" data-grupo="${grupo}" data-chave="${chave}" value="${v == null ? '' : String(v).replace('.', ',')}"><em>${unidade}</em></div>
+    ${dica ? `<small>${dica}</small>` : ''}</label>`;
+}
+const campoDobra = k => campo('dobras', k, Motor.DOBRAS[k], 'mm', DICAS[k]);
+const campoCirc = k => campo('circ', k, Motor.CIRCUNFERENCIAS[k], 'cm', DICAS[k]);
+const seg = (chave, opcoes) => `<div class="seg" role="group">${opcoes.map(([v, t]) =>
+  `<button type="button" data-seg="${chave}" data-valor="${v}" aria-pressed="${F[chave] === v}">${t}</button>`).join('')}</div>`;
+
+function renderForm(){
+  const a = F.alunoId ? aluno(F.alunoId) : null;
+  const titulo = F.soAluno ? 'Dados do aluno' : F.avId ? 'Editar avaliação' : 'Nova avaliação';
+  const blocoAluno = `<section class="bloco">
+      <div class="bloco-topo"><h3>Aluno</h3></div>
+      <label class="campo"><span>Nome</span><div class="entrada"><input data-grupo="F" data-chave="nome" data-texto value="${esc(F.nome)}" autocomplete="off"></div></label>
+      <div class="campos">
+        <div class="campo"><span>Sexo</span>${seg('sexo', [['F', 'Mulher'], ['M', 'Homem']])}</div>
+        <label class="campo"><span>Nascimento</span><div class="entrada"><input type="date" data-grupo="F" data-chave="nascimento" data-texto value="${F.nascimento}"></div></label>
+        ${F.alunoId ? '' : `<label class="campo"><span>Etnia</span><div class="entrada"><select data-grupo="F" data-chave="etnia" data-texto>
+          ${[['branca', 'Branca ou parda'], ['negra', 'Negra'], ['asiatica', 'Asiática']].map(([v, t]) => `<option value="${v}"${F.etnia === v ? ' selected' : ''}>${t}</option>`).join('')}
+        </select></div><small>Só entra na equação de massa muscular.</small></label>`}
+      </div></section>`;
+
+  $('#v-form').innerHTML = `${topo(F.alunoId ? 'aluno' : 'inicio')}
+    <header class="cabeca"><span class="rotulo">${a ? esc(a.nome) : 'Composição corporal'}</span><h1>${titulo}</h1></header>
+    ${blocoAluno}
+    ${F.soAluno ? '' : `
+    <section class="bloco">
+      <div class="bloco-topo"><h3>Avaliação</h3></div>
+      <div class="campos">
+        <label class="campo"><span>Data</span><div class="entrada"><input type="date" data-grupo="F" data-chave="data" data-texto value="${F.data}"></div></label>
+        ${campo('F', 'peso', 'Peso', 'kg')}
+        ${campo('F', 'altura', 'Altura', 'cm')}
+      </div>
+      <div class="campo"><span>Nível de atividade</span>${seg('atividade', [['sedentario', 'Sedentário'], ['ativo', 'Ativo'], ['atleta', 'Atleta']])}</div>
+    </section>
+    <section class="bloco"><div class="bloco-topo"><h3>Protocolo</h3><small class="nota" id="perfil-nota"></small></div><div class="protos" id="protos"></div></section>
+    <section class="bloco" id="medidas"></section>
+    <section class="bloco" id="circunferencias"></section>
+    <section class="bloco">
+      <div class="bloco-topo"><h3>Opções do relatório</h3></div>
+      <div class="campos">
+        <div class="campo"><span>Densidade para % de gordura</span>${seg('formula', [['siri', 'Siri'], ['brozek', 'Brozek']])}<small>Siri é o padrão. Só muda nos protocolos que calculam densidade.</small></div>
+        ${campo('F', 'alvo', 'Gordura desejada', '%', 'Para calcular o peso-alvo. Opcional.')}
+      </div>
+    </section>`}
+    <div class="rodape-form nao-imprime">
+      <div class="aviso-form" id="aviso-form" role="status"></div>
+      <button class="btn-prim" data-acao="salvar">${F.soAluno ? 'Salvar dados' : 'Calcular e ver relatório'}</button>
+      ${F.avId ? '<button class="btn-txt" data-acao="excluir-av">Excluir esta avaliação</button>' : ''}
+    </div>`;
+  if (!F.soAluno) atualizarProtocolos();
+}
+
+function atualizarProtocolos(){
+  const p = pessoaDoForm();
+  const nota = $('#perfil-nota');
+  if (p.idade == null || !F.peso || !F.altura) {
+    nota.textContent = 'Preencha nascimento, peso e altura para ver a recomendação.';
+    $('#protos').innerHTML = Motor.PROTOCOLOS.map(pr => protoHTML(pr, null)).join('');
+  } else {
+    nota.textContent = `${p.idade} anos · IMC ${fmt(Motor.imc(p))}`;
+    const rec = Motor.recomendar(p);
+    if (!F.protocolo) F.protocolo = rec[0].id;
+    $('#protos').innerHTML = rec.map(r => protoHTML(Motor.porId(r.id), r)).join('');
+  }
+  atualizarMedidas();
+}
+
+function protoHTML(pr, r){
+  const med = [...Motor.dobrasDe(pr, F.sexo).map(k => Motor.DOBRAS[k]), ...Motor.circDe(pr, F.sexo).map(k => Motor.CIRCUNFERENCIAS[k])];
+  const selo = r && r.nivel !== 'adequado' ? `<span class="selo ${r.nivel}">${r.nivel === 'fora' ? 'fora da faixa' : 'recomendado'}</span>` : '';
+  return `<div class="proto-caixa"><button type="button" class="proto${r?.nivel === 'fora' ? ' fora' : ''}" role="radio" aria-checked="${F.protocolo === pr.id}" data-proto="${pr.id}">
+    <span class="bola"></span><span><b>${pr.nome}</b>${selo}</span>
+    <p>${r ? r.motivo : pr.resumo}</p>
+    <span class="med">${pr.tipo === 'dobras' ? 'Dobras' : 'Circunferências'}: ${med.join(', ')}</span>
+  </button><button type="button" class="saber" data-info="${pr.id}" aria-label="Saber mais sobre ${pr.nome}">Saber mais</button></div>`;
+}
+
+/* ---------- "Saber mais": em que se baseia cada protocolo e como aplicar ---------- */
+const TECNICA_DOBRAS = [
+  'Use adipômetro científico, de pressão constante (cerca de 10 g/mm²). Adipômetro de plástico não serve para estas equações.',
+  'Meça do <b>lado direito</b>, com a pessoa em pé e relaxada, pele seca, sem ter treinado ou tomado banho quente pouco antes.',
+  'Marque os pontos com lápis dermográfico antes de começar.',
+  'Destaque a dobra com o polegar e o indicador, pegando pele e gordura sem o músculo, e mantenha a pegada durante a leitura.',
+  'Encoste o adipômetro 1 cm abaixo dos dedos, perpendicular à dobra, e leia cerca de 2 segundos depois.',
+  'Meça todos os pontos em sequência e depois repita a volta. Faça 2 medidas por ponto e uma terceira se elas diferirem mais de 1 a 2 mm. Use a média das mais próximas.',
+];
+const TECNICA_FITA = [
+  'Use fita métrica inextensível, de preferência com trava ou mola de tensão constante.',
+  'Pessoa em pé, relaxada, pés juntos e peso distribuído. Meça sobre a pele, sem roupa por baixo da fita.',
+  'A fita fica na horizontal, encostada na pele sem apertar. No tronco, leia no fim de uma expiração normal.',
+  'Meça cada ponto 2 ou 3 vezes e use a média. Anote com uma casa decimal: 0,5 cm já faz diferença.',
+];
+const INFO = {
+  petroski: {
+    base: 'Desenvolvida por Edio Luiz Petroski na UFSM (Santa Maria, RS), com adultos brasileiros do sul do país. A referência foi a pesagem hidrostática, que mede a densidade do corpo. Há uma equação para homens (18 a 66 anos) e outra para mulheres (18 a 51 anos); a feminina também usa peso e altura.',
+    quando: 'Primeira escolha para adultos brasileiros em geral, sedentários ou pouco ativos, dentro da faixa de idade.',
+    limites: 'Foi feita com população do sul do Brasil; em outras regiões continua útil, mas o erro pode ser um pouco maior. Fora da faixa de idade, prefira Durnin & Womersley.',
+  },
+  jp7: {
+    base: 'Equações generalizadas de Jackson e Pollock (homens, 1978) e de Jackson, Pollock e Ward (mulheres, 1980), feitas nos Estados Unidos com adultos de níveis de gordura e de atividade bem variados, de sedentários a atletas. A referência foi a pesagem hidrostática. Por somar 7 pontos, distribui melhor o erro entre tronco e membros.',
+    quando: 'Pessoas ativas e atletas, e quando você quer a estimativa mais completa por dobras. Homens de 18 a 61 anos e mulheres de 18 a 55.',
+    limites: 'Leva mais tempo e exige mais prática do avaliador. Em pessoas com muita gordura as dobras grandes ficam difíceis de pinçar.',
+  },
+  jp3: {
+    base: 'Versão de 3 dobras das mesmas equações de Jackson e Pollock, dos mesmos estudos e com a mesma referência (pesagem hidrostática). Homens e mulheres usam pontos diferentes, escolhidos por serem os que mais explicam a gordura em cada sexo.',
+    quando: 'Avaliação rápida em adultos, inclusive ativos. Útil quando não dá para medir o tronco todo.',
+    limites: 'Com menos pontos, uma dobra mal medida pesa mais no resultado. Mesmas faixas de idade da versão de 7 dobras.',
+  },
+  dw: {
+    base: 'Estudo de Durnin e Womersley (1974), na Escócia, com homens e mulheres de 16 a 72 anos e referência de densitometria. A soma das 4 dobras entra em logaritmo, e há coeficientes próprios para cada faixa de idade (até 19, 20 a 29, 30 a 39, 40 a 49 e 50 ou mais).',
+    quando: 'Adultos de meia-idade e idosos (até 72 anos), e quem já passou da faixa de idade de Petroski.',
+    limites: 'Tende a superestimar a gordura em pessoas muito magras ou atletas. Na virada de uma faixa de idade a equação muda, e a estimativa pode mudar um pouco sem mudança real no corpo.',
+  },
+  slaughter: {
+    base: 'Equações de Slaughter e colaboradores (1988) para crianças e adolescentes de 8 a 18 anos. A referência foi um modelo de vários componentes (densidade, água corporal e mineral ósseo), que leva em conta que o corpo da criança ainda está em formação.',
+    quando: 'Crianças e adolescentes de 8 a 18 anos. É a única opção da calculadora para essa idade.',
+    limites: 'Esta é a versão com tríceps e panturrilha, que vale para qualquer fase da puberdade. Em crianças com soma das dobras acima de 35 mm o artigo original usa outra equação, que aqui não está separada: use o resultado com cautela nesses casos.',
+  },
+  navy: {
+    base: 'Método da Marinha dos Estados Unidos (Hodgdon e Beckett, 1984), feito com militares e validado contra pesagem hidrostática. Usa só fita métrica: a diferença entre abdômen (ou cintura e quadril) e pescoço, junto com a altura, estima a densidade do corpo.',
+    quando: 'Obesidade, quando as dobras não cabem no adipômetro, ou quando não há adipômetro. Também é bom para quem não se sente à vontade com o pinçamento.',
+    limites: 'Não enxerga a gordura dos membros. Em pessoas com pescoço muito musculoso o resultado pode sair baixo. Homens: abdômen na altura do umbigo. Mulheres: cintura na parte mais estreita e quadril na parte mais saliente.',
+  },
+  rfm: {
+    base: 'Massa gorda relativa (relative fat mass), de Woolcott e Bergman (2018), feita com dados de adultos norte-americanos da pesquisa NHANES, usando DXA como referência. É só a relação entre altura e cintura, com um ajuste para o sexo.',
+    quando: 'Triagem rápida em adultos (20 anos ou mais), quando só há fita métrica e pouco tempo.',
+    limites: 'É a estimativa mais simples e a menos individual. Serve para ter uma ideia e acompanhar a tendência, não para detalhar a composição.',
+  },
+};
+const MEDIDA_LEE = 'Para a massa muscular (Lee, 2000), meça também as circunferências de braço relaxado, coxa (meio) e panturrilha e as dobras de tríceps, coxa e panturrilha medial. Essa equação foi feita com ressonância magnética em adultos sem obesidade.';
+
+function abrirInfo(id){
+  const pr = Motor.porId(id), i = INFO[id];
+  const pontos = [...Motor.dobrasDe(pr, F.sexo).map(k => `<li><b>${Motor.DOBRAS[k]}</b> (dobra): ${DICAS[k]}</li>`),
+    ...Motor.circDe(pr, F.sexo).map(k => `<li><b>${Motor.CIRCUNFERENCIAS[k]}</b> (fita): ${DICAS[k]}</li>`)];
+  const porSexo = pr.id === 'jp3' || pr.id === 'navy';
+  $('#folha-in').innerHTML = `
+    <div class="folha-topo"><div><span class="rotulo">Sobre o protocolo</span><h2 id="folha-titulo">${pr.nome}</h2></div>
+      <button class="fechar" data-fechar aria-label="Fechar">×</button></div>
+    <h3>Em que se baseia</h3><p>${i.base}</p>
+    <h3>Quando usar</h3><p>${i.quando}</p>
+    <h3>Pontos de medida${porSexo ? (F.sexo === 'F' ? ' (mulheres)' : ' (homens)') : ''}</h3><ul>${pontos.join('')}</ul>
+    ${porSexo ? `<p class="nota">Os pontos mudam com o sexo; aqui aparecem os de ${F.sexo === 'F' ? 'mulheres' : 'homens'}, conforme o sexo marcado no formulário.</p>` : ''}
+    <h3>Como aplicar</h3><ol>${(pr.tipo === 'dobras' ? TECNICA_DOBRAS : TECNICA_FITA).map(x => `<li>${x}</li>`).join('')}</ol>
+    <h3>Limites</h3><p>${i.limites}</p>
+    <p>${MEDIDA_LEE}</p>
+    <p class="nota">Referência: ${esc(pr.ref)}</p>`;
+  const d = $('#folha');
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  d.scrollTop = 0;
+}
+$('#folha').addEventListener('click', ev => {
+  if (ev.target === ev.currentTarget || ev.target.closest('[data-fechar]')) $('#folha').close();
+});
+
+function atualizarMedidas(){
+  const pr = Motor.porId(F.protocolo);
+  const dProto = pr ? Motor.dobrasDe(pr, F.sexo) : [], cProto = pr ? Motor.circDe(pr, F.sexo) : [];
+  const LEE_D = ['tr', 'cx', 'pm'], LEE_C = ['braco', 'coxa', 'panturrilha'];
+  const dLee = LEE_D.filter(k => !dProto.includes(k));
+  const dResto = Object.keys(Motor.DOBRAS).filter(k => !dProto.includes(k) && !LEE_D.includes(k));
+  const aberto = dResto.some(k => F.dobras[k] != null);
+  // a etiqueta diz para que serve cada circunferência; todas ficam sempre à vista
+  const etiqueta = k => [cProto.includes(k) && 'protocolo', LEE_C.includes(k) && 'massa muscular', ['cintura', 'quadril'].includes(k) && 'risco']
+    .filter(Boolean).map(t => `<span class="etq">${t}</span>`).join('');
+  $('#medidas').innerHTML = `
+    <div class="bloco-topo"><h3>Dobras cutâneas</h3></div>
+    ${pr ? (dProto.length ? `<div class="campos">${dProto.map(campoDobra).join('')}</div>` : '<p class="nota">Este protocolo usa só circunferências.</p>') : '<p class="nota">Escolha um protocolo acima.</p>'}
+    ${dLee.length ? `<p class="nota">Para a massa muscular (Lee, 2000), opcional:</p><div class="campos">${dLee.map(campoDobra).join('')}</div>` : ''}
+    <details${aberto ? ' open' : ''}><summary>Outras dobras, para comparar protocolos</summary>
+      <div class="campos">${dResto.map(campoDobra).join('')}</div></details>
+  `;
+  $('#circunferencias').innerHTML = `
+    <div class="bloco-topo"><h3>Circunferências</h3></div>
+    <p class="nota">Lado direito. Preencha as que quiser acompanhar; as marcadas entram nos cálculos.</p>
+    <div class="campos">${Object.keys(Motor.CIRCUNFERENCIAS).map(k => campo('circ', k, Motor.CIRCUNFERENCIAS[k] + etiqueta(k), 'cm', DICAS[k])).join('')}</div>`;
+}
+
+$('#v-form').addEventListener('input', ev => {
+  const i = ev.target; if (!i.dataset.grupo) return;
+  i.closest('.entrada')?.classList.remove('erro');
+  const v = i.hasAttribute('data-texto') ? i.value : num(i.value);
+  if (i.dataset.grupo === 'dobras') F.dobras[i.dataset.chave] = v; else if (i.dataset.grupo === 'circ') F.circ[i.dataset.chave] = v; else F[i.dataset.chave] = v;
+  if (!F.soAluno && ['nascimento', 'peso', 'altura', 'data'].includes(i.dataset.chave)) atualizarProtocolosSemMedidas();
+});
+// muda só a lista de protocolos (sem redesenhar os campos de medida, para não perder o foco)
+function atualizarProtocolosSemMedidas(){
+  const p = pessoaDoForm();
+  if (p.idade == null || !F.peso || !F.altura) return;
+  $('#perfil-nota').textContent = `${p.idade} anos · IMC ${fmt(Motor.imc(p))}`;
+  const rec = Motor.recomendar(p);
+  const escolher = !F.protocolo;
+  if (escolher) F.protocolo = rec[0].id;
+  $('#protos').innerHTML = rec.map(r => protoHTML(Motor.porId(r.id), r)).join('');
+  if (escolher) atualizarMedidas();
+}
+$('#v-form').addEventListener('change', ev => { if (ev.target.tagName === 'SELECT') F[ev.target.dataset.chave] = ev.target.value; });
+$('#v-form').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.seg) {
+    F[b.dataset.seg] = b.dataset.valor;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (!F.soAluno && (b.dataset.seg === 'sexo' || b.dataset.seg === 'atividade')) atualizarProtocolos();
+    return;
+  }
+  if (b.dataset.info) { abrirInfo(b.dataset.info); return; }
+  if (b.dataset.proto) { F.protocolo = b.dataset.proto; atualizarProtocolos(); return; }
+  const acao = b.dataset.acao;
+  if (acao === 'inicio') return mostrar('inicio');
+  if (acao === 'aluno') return mostrar('aluno', { alunoId: F.alunoId });
+  if (acao === 'salvar') return salvarForm();
+  if (acao === 'excluir-av' && confirmado(b, 'Toque de novo para excluir')) {
+    const a = aluno(F.alunoId); a.avaliacoes = a.avaliacoes.filter(x => x.id !== F.avId); salvar(); mostrar('aluno', { alunoId: a.id });
+  }
+});
+
+function salvarForm(){
+  const aviso = $('#aviso-form');
+  const erros = [];
+  const marcarErro = (chave) => { const el = document.querySelector(`[data-chave="${chave}"]`); el?.closest('.entrada')?.classList.add('erro'); };
+  if (!F.nome.trim()) { erros.push('nome'); marcarErro('nome'); }
+  if (!F.nascimento || idadeEm(F.nascimento, F.data || hoje()) < 2) { erros.push('nascimento'); marcarErro('nascimento'); }
+  let r = null;
+  if (!F.soAluno) {
+    if (!(F.peso > 20 && F.peso < 400)) { erros.push('peso'); marcarErro('peso'); }
+    if (!(F.altura > 90 && F.altura < 250)) { erros.push('altura (em cm)'); marcarErro('altura'); }
+    if (!F.protocolo) erros.push('protocolo');
+    if (!erros.length) {
+      r = Motor.relatorio(pessoaDoForm(), F.protocolo, { formula: F.formula, alvo: F.alvo });
+      if (r.erro) {
+        const pr = Motor.porId(F.protocolo);
+        [...Motor.dobrasDe(pr, F.sexo), ...Motor.circDe(pr, F.sexo)].forEach(k => { if (!(F.dobras[k] > 0 || F.circ[k] > 0)) marcarErro(k); });
+        aviso.textContent = 'Faltam: ' + r.faltando.join(', ') + '.';
+        return;
+      }
+    }
+  }
+  if (erros.length) { aviso.textContent = 'Confira: ' + erros.join(', ') + '.'; document.querySelector('.entrada.erro')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+
+  let a = F.alunoId ? aluno(F.alunoId) : null;
+  if (!a) { a = { id: novoId(), avaliacoes: [] }; D.alunos.push(a); }
+  Object.assign(a, { nome: F.nome.trim(), sexo: F.sexo, nascimento: F.nascimento, etnia: F.etnia });
+  if (F.soAluno) { salvar(); return mostrar('aluno', { alunoId: a.id }); }
+  const limpo = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v > 0));
+  const reg = { id: F.avId || novoId(), data: F.data || hoje(), peso: F.peso, altura: F.altura, atividade: F.atividade,
+    protocolo: F.protocolo, formula: F.formula, alvo: F.alvo, dobras: limpo(F.dobras), circ: limpo(F.circ) };
+  const i = a.avaliacoes.findIndex(x => x.id === reg.id);
+  if (i >= 0) a.avaliacoes[i] = reg; else a.avaliacoes.push(reg);
+  if (!salvar()) alert('Não foi possível salvar neste aparelho (armazenamento cheio ou bloqueado). O relatório abre mesmo assim.');
+  mostrar('relatorio', { alunoId: a.id, avId: reg.id, voltar: 'aluno' });
+}
+
+/* ---------- relatório ---------- */
+const COR = { gordura: 'var(--accent)', musculo: 'var(--gold)', magra: 'var(--sage)' };
+
+function escalaHTML(g, classe){
+  if (!classe) return '';
+  const [b, s] = classe.faixa.saudavel, sobre = s + 1;
+  const lim = [0, b, sobre, ctx._obes, Math.max(ctx._obes + 12, g + 4)];
+  const total = lim[4], pos = v => (Math.min(v, total) / total * 100).toFixed(2) + '%';
+  const cores = ['var(--gold-light)', 'var(--sage-light)', '#d99a6c', 'var(--accent)'];
+  return `<div class="escala" aria-hidden="true">
+    <div class="faixas">${cores.map((c, i) => `<i style="width:${((lim[i + 1] - lim[i]) / total * 100).toFixed(2)}%;background:${c}"></i>`).join('')}</div>
+    <span class="marcador" style="left:${pos(g)}"></span>
+    ${[b, sobre, ctx._obes].map(v => `<span class="rot" style="left:${pos(v)}">${v}%</span>`).join('')}
+  </div>`;
+}
+
+function evolucaoHTML(a){
+  const avs = avaliacoesDe(a).map(av => ({ av, r: calcular(a, av) })).filter(x => !x.r.erro);
+  if (avs.length < 2) return '';
+  const protos = new Set(avs.map(x => x.av.protocolo));
+  const linha = (x, ant) => {
+    const d = (k, c = 1) => ant && x.r[k] != null && ant.r[k] != null ? `<span class="delta">${sinal(x.r[k] - ant.r[k], c)}</span>` : '';
+    const dp = ant ? `<span class="delta">${sinal(x.av.peso - ant.av.peso)}</span>` : '';
+    return `<tr><td>${dataBR(x.av.data)}</td><td class="n">${fmt(x.av.peso)}${dp}</td><td class="n">${fmt(x.r.gordura)}${d('gordura')}</td>
+      <td class="n">${fmt(x.r.massaGorda)}${d('massaGorda')}</td><td class="n">${fmt(x.r.massaMagra)}${d('massaMagra')}</td><td class="n">${fmt(x.r.musculo)}${d('musculo')}</td></tr>`;
+  };
+  return `<section class="bloco"><div class="bloco-topo"><h3>Evolução</h3></div>
+    <div class="tabela"><table><thead><tr><th>Data</th><th class="n">Peso</th><th class="n">% gord.</th><th class="n">Gorda</th><th class="n">Magra</th><th class="n">Músculo</th></tr></thead>
+    <tbody>${avs.map((x, i) => linha(x, avs[i - 1])).join('')}</tbody></table></div>
+    <p class="nota">Massas em kg. ${protos.size > 1 ? 'Atenção: as avaliações usaram protocolos diferentes; compare com cautela.' : `Todas pelo mesmo protocolo (${esc(Motor.porId([...protos][0])?.nome)}).`}</p></section>`;
+}
+
+function renderRelatorio(){
+  const a = aluno(ctx.alunoId), av = a?.avaliacoes.find(x => x.id === ctx.avId);
+  if (!av) return mostrar('inicio');
+  const p = pessoaDe(a, av), r = calcular(a, av), pr = Motor.porId(av.protocolo);
+  if (r.erro) { $('#v-relatorio').innerHTML = `${topo('aluno')}<p class="vazio">Faltam medidas: ${esc(r.faltando.join(', '))}.</p>`; return; }
+  ctx._sexo = p.sexo; ctx._idade = p.idade;
+  if (r.classe) { let o = r.classe.faixa.saudavel[1] + 1; while (Motor.classificarGordura(o, p).nivel !== 'muito-alto') o++; ctx._obes = o; }
+  const ind = r.indicadores;
+  const outros = Math.max(0, r.massaMagra - (r.musculo || 0));
+  const pct = v => (v / av.peso * 100).toFixed(2) + '%';
+  const medidas = Object.keys(Motor.DOBRAS).filter(k => av.dobras[k] != null).map(k => [Motor.DOBRAS[k], av.dobras[k], 'mm']);
+  // circunferências: valor de hoje e diferença para a avaliação anterior deste aluno
+  const anterior = avaliacoesDe(a).filter(x => x.data < av.data || (x.data === av.data && x.id !== av.id && a.avaliacoes.indexOf(x) < a.avaliacoes.indexOf(av))).pop();
+  const circs = Object.keys(Motor.CIRCUNFERENCIAS).filter(k => av.circ[k] != null);
+  const circHTML = circs.length ? `<section class="bloco"><div class="bloco-topo"><h3>Circunferências</h3></div>
+    <div class="tabela"><table><thead><tr><th>Medida</th><th class="n">Hoje</th>${anterior ? `<th class="n">${dataBR(anterior.data)}</th><th class="n">Diferença</th>` : ''}</tr></thead><tbody>
+    ${circs.map(k => { const ant = anterior?.circ?.[k];
+      return `<tr><td>${Motor.CIRCUNFERENCIAS[k]}</td><td class="n">${fmt(av.circ[k])} cm</td>${anterior ? `<td class="n">${ant != null ? fmt(ant) + ' cm' : '—'}</td><td class="n">${ant != null ? sinal(av.circ[k] - ant) : '—'}</td>` : ''}</tr>`; }).join('')}
+    </tbody></table></div></section>` : '';
+  const linhaInd = (nome, valor, texto, c = 2) => `<tr><td>${nome}</td><td class="n">${valor}</td><td class="${/Sem|adequado/.test(texto) ? 'ok' : 'risco'}">${texto}</td></tr>`;
+
+  $('#v-relatorio').innerHTML = `${topo('aluno')}
+    <header class="cabeca">
+      <span class="rotulo">Relatório de composição corporal · ${dataBR(av.data)}</span>
+      <h1>${esc(a.nome)}</h1>
+      <div class="dados-av" style="margin-top:10px">
+        <span><b>${p.sexo === 'F' ? 'Mulher' : 'Homem'}</b>, ${p.idade} anos</span><span>Peso <b>${fmt(av.peso)} kg</b></span>
+        <span>Altura <b>${fmt(av.altura, 0)} cm</b></span><span>${{ sedentario: 'Sedentário', ativo: 'Ativo', atleta: 'Atleta' }[av.atividade]}</span>
+      </div>
+    </header>
+
+    <section class="bloco">
+      <div class="destaque">
+        <span class="num grande">${fmt(r.gordura)}<small>%</small></span>
+        <div><span class="rotulo">Gordura corporal</span>${r.classe ? `<div class="classe ${r.classe.nivel}">${r.classe.texto}</div>` : '<div class="classe">Sem faixa de referência para a idade</div>'}</div>
+      </div>
+      ${escalaHTML(r.gordura, r.classe)}
+      ${r.classe ? `<p class="nota">Faixa saudável para ${p.sexo === 'F' ? 'mulheres' : 'homens'} da idade: ${r.classe.faixa.saudavel[0]}% a ${r.classe.faixa.saudavel[1]}% (Gallagher et al., 2000).</p>` : ''}
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-topo"><h3>Composição do peso</h3></div>
+      <div class="barra-comp" role="img" aria-label="Gordura ${fmt(r.gordura)}%">
+        <i style="width:${pct(r.massaGorda)};background:${COR.gordura}"></i>
+        ${r.musculo != null ? `<i style="width:${pct(r.musculo)};background:${COR.musculo}"></i>` : ''}
+        <i style="width:${pct(outros)};background:${COR.magra}"></i>
+      </div>
+      <div class="legenda"><span style="--c:${COR.gordura}">Gordura</span>${r.musculo != null ? `<span style="--c:${COR.musculo}">Músculo esquelético</span><span style="--c:${COR.magra}">Ossos, órgãos, água e outros</span>` : `<span style="--c:${COR.magra}">Massa magra</span>`}</div>
+      <div class="kpis">
+        <div class="kpi" style="--c:${COR.gordura}"><span>Massa gorda</span><b class="num">${fmt(r.massaGorda)}<small> kg</small></b></div>
+        <div class="kpi" style="--c:${COR.magra}"><span>Massa magra</span><b class="num">${fmt(r.massaMagra)}<small> kg</small></b></div>
+        ${r.musculo != null ? `<div class="kpi" style="--c:${COR.musculo}"><span>Massa muscular esquelética</span><b class="num">${fmt(r.musculo)}<small> kg</small></b><span>${fmt(r.musculoPct)}% do peso</span></div>` : ''}
+        ${r.alvo ? `<div class="kpi"><span>Peso com ${fmt(r.alvo.gordura, 0)}% de gordura</span><b class="num">${fmt(r.alvo.peso)}<small> kg</small></b><span>${sinal(r.alvo.diferenca)} kg, mantendo a massa magra</span></div>` : ''}
+      </div>
+      ${r.musculo == null ? '<p class="nota">Para ver a massa muscular, meça braço, coxa e panturrilha (circunferências e dobras) na próxima avaliação.</p>' : ''}
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-topo"><h3>Indicadores de saúde</h3></div>
+      <div class="tabela"><table><tbody>
+        ${linhaInd('IMC', fmt(ind.imc), ind.imcTexto)}
+        ${ind.cintura != null ? linhaInd('Cintura', fmt(ind.cintura) + ' cm', ind.cinturaTexto) : ''}
+        ${ind.rce != null ? linhaInd('Relação cintura-altura', fmt(ind.rce, 2), ind.rceTexto) : ''}
+        ${ind.rcq != null ? linhaInd('Relação cintura-quadril', fmt(ind.rcq, 2), ind.rcqTexto) : ''}
+      </tbody></table></div>
+      ${ind.cintura == null ? '<p class="nota">Meça cintura e quadril para ver o risco ligado à gordura abdominal.</p>' : ''}
+    </section>
+
+    ${r.comparacao.length ? `<section class="bloco"><div class="bloco-topo"><h3>Outros protocolos com as mesmas medidas</h3></div>
+      <div class="tabela"><table><tbody>${r.comparacao.map(c => `<tr><td>${esc(c.nome)}</td><td class="n">${fmt(c.gordura)}%</td><td class="n">${sinal(c.gordura - r.gordura)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="nota">Cada equação foi feita para uma população; diferenças de alguns pontos são normais. Para acompanhar a evolução, use sempre o mesmo protocolo.</p></section>` : ''}
+
+    ${circHTML}
+
+    ${evolucaoHTML(a)}
+
+    ${r.avisos.length ? `<section class="bloco"><div class="bloco-topo"><h3>Atenção</h3></div><ul class="avisos">${r.avisos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+
+    <section class="bloco">
+      <div class="bloco-topo"><h3>Medidas e método</h3></div>
+      <ul class="medidas-lista">${medidas.map(([n, v, u]) => `<li><span>${n}</span><em>${fmt(v)} ${u}</em></li>`).join('')}</ul>
+      <p class="nota"><b>${esc(pr.nome)}</b>${r.protocolo.densidade ? ` · densidade ${fmt(r.protocolo.densidade, 4)} g/cm³ · fórmula de ${av.formula === 'brozek' ? 'Brozek' : 'Siri'}` : ''}. ${esc(pr.ref)}</p>
+      ${r.musculo != null ? '<p class="nota">Massa muscular: Lee et al., Am J Clin Nutr 2000;72:796-803 (circunferências corrigidas pelas dobras).</p>' : ''}
+      <p class="nota">Estimativas por antropometria têm erro típico de 3 a 4 pontos percentuais. Use o relatório para acompanhar a tendência, não como diagnóstico.</p>
+    </section>
+    <p class="so-impressao nota">Kairos · Método Kairos · relatório gerado em ${dataBR(hoje())}</p>
+
+    <div class="linha-btns nao-imprime" style="margin-top:8px">
+      <button class="btn-prim" data-acao="imprimir">Salvar PDF ou imprimir</button>
+      <button class="btn-sec" data-acao="editar">Editar medidas</button>
+    </div>`;
+}
+$('#v-relatorio').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const acao = b.dataset.acao;
+  if (acao === 'aluno') return mostrar('aluno', { alunoId: ctx.alunoId });
+  if (acao === 'imprimir') return window.print();
+  if (acao === 'editar') return abrirForm({ alunoId: ctx.alunoId, avId: ctx.avId });
+});
+
+/* ---------- backup e privacidade ---------- */
+function renderSobre(){
+  const n = D.alunos.length, m = D.alunos.reduce((t, a) => t + (a.avaliacoes?.length || 0), 0);
+  $('#v-sobre').innerHTML = `${topo('inicio')}
+    <header class="cabeca"><span class="rotulo">Kairos Composição Corporal</span><h1>Backup e privacidade</h1></header>
+    <section class="bloco">
+      <div class="bloco-topo"><h3>Backup</h3></div>
+      <p class="nota" style="font-size:15px">Neste aparelho: ${n} aluno${n === 1 ? '' : 's'} e ${m} avaliaç${m === 1 ? 'ão' : 'ões'}. Se o navegador for limpo, os dados somem. Guarde o arquivo de backup em lugar seguro: ele contém dados de saúde dos alunos.</p>
+      <div class="linha-btns"><button class="btn-prim" data-acao="exportar">Baixar backup</button><button class="btn-sec" data-acao="importar">Restaurar backup</button></div>
+      <div class="status" id="status-backup" role="status"></div>
+    </section>
+    <section class="bloco texto">
+      <div class="bloco-topo"><h3>Privacidade</h3></div>
+      <p>Este app guarda nomes, datas de nascimento e medidas corporais, que a LGPD trata como dados pessoais sensíveis (dados de saúde). Por isso tudo fica <b>só neste aparelho</b>, no armazenamento do navegador. Nada é enviado para servidor, nuvem ou terceiros, e não há conta, anúncio nem rastreamento.</p>
+      <p>Quem usa o app é o responsável pelos dados que registra: peça o consentimento do aluno antes de avaliar, use os dados só para o acompanhamento dele e apague quando ele pedir (em cada aluno há o botão <b>Excluir aluno e avaliações</b>).</p>
+      <p>Os arquivos do app são entregues pelo GitHub Pages, que recebe dados técnicos da conexão (como o endereço IP) para entregar a página. Depois de instalado, o app funciona sem internet.</p>
+    </section>`;
+}
+$('#v-sobre').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const acao = b.dataset.acao;
+  if (acao === 'inicio') return mostrar('inicio');
+  if (acao === 'exportar') {
+    const blob = new Blob([JSON.stringify({ app: 'kairos-composicao', versao: 1, exportado: new Date().toISOString(), ...D }, null, 1)], { type: 'application/json' });
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `kairos-composicao-backup-${hoje()}.json` });
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    $('#status-backup').textContent = 'Backup gerado.';
+  }
+  if (acao === 'importar') $('#arquivo-backup').click();
+});
+$('#arquivo-backup').addEventListener('change', async ev => {
+  const arq = ev.target.files[0]; ev.target.value = ''; if (!arq) return;
+  try {
+    const dados = JSON.parse(await arq.text());
+    if (dados.app !== 'kairos-composicao' || !Array.isArray(dados.alunos)) throw new Error();
+    let novos = 0, atualizados = 0;
+    for (const a of dados.alunos) {
+      if (!a || typeof a.id !== 'string' || typeof a.nome !== 'string') continue;
+      const i = D.alunos.findIndex(x => x.id === a.id);
+      if (i >= 0) { D.alunos[i] = a; atualizados++; } else { D.alunos.push(a); novos++; }
+    }
+    salvar(); renderSobre();
+    $('#status-backup').textContent = `Restaurado: ${novos} aluno(s) novo(s), ${atualizados} atualizado(s).`;
+  } catch (e) { $('#status-backup').textContent = 'Arquivo inválido. Escolha um backup gerado por este app.'; }
+});
+
+carregar();
+mostrar('inicio');
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
